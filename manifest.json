@@ -1,0 +1,16 @@
+{
+    "name": "Chef Ledger",
+    "short_name": "Ledger",
+    "description": "Private Chef Ledger Prompt Generator",
+    "start_url": "./index.html",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#1f2937",
+    "icons": [
+        {
+            "src": "icon.png",
+            "sizes": "192x192 512x512",
+            "type": "image/png"
+        }
+    ]
+}
