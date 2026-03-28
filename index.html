@@ -19,7 +19,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
-<body class="bg-gray-100 text-gray-800 antialiased pb-32">
+<body class="bg-gray-100 text-gray-800 antialiased pb-48">
     <div id="app" class="max-w-md mx-auto min-h-screen relative shadow-lg bg-white">
         <!-- 顶栏设置 -->
         <header class="bg-gray-800 text-white p-4 sticky top-0 z-10 shadow-md">
@@ -83,12 +83,12 @@
                     <div>
                         <label class="block text-xs text-gray-500 mb-1">Travel Fee ($)</label>
                         <input type="number" v-model.number="entry.travelFee" class="w-full p-2 border rounded"
-                            step="0.5" />
+                            step="50" />
                     </div>
                     <div>
                         <label class="block text-xs text-gray-500 mb-1">Discount ($)</label>
                         <input type="number" v-model.number="entry.discount" class="w-full p-2 border rounded"
-                            step="0.5" />
+                            step="50" />
                     </div>
                 </div>
 
@@ -110,7 +110,7 @@
                         <input type="text" v-model="item.name" class="flex-2 w-1/2 p-2 border rounded text-sm"
                             placeholder="Name" />
                         <input type="number" v-model.number="item.price" class="flex-1 w-1/4 p-2 border rounded text-sm"
-                            placeholder="$" step="0.5" />
+                            placeholder="$" step="1" />
                         <input type="number" v-model.number="item.qty" class="flex-1 w-1/4 p-2 border rounded text-sm"
                             placeholder="Qty" />
                         <button @click="removeCustomItem(index, cIndex)" class="text-red-500 font-bold px-2">
@@ -214,8 +214,8 @@
                             (entry.adults + entry.kids * 0.5) * config.adultBasePrice;
                     }
                     total += entry.filets * 5.0;
-                    total += entry.travelFee;
-                    total += entry.discount;
+                    total -= entry.travelFee;
+                    total -= entry.discount;
                     entry.customItems.forEach((item) => {
                         total += (item.price || 0) * (item.qty || 1);
                     });
@@ -232,8 +232,7 @@
                 // 核心：组装 Prompt
                 const generatedPrompt = computed(() => {
                     let prompt =
-                        "A detailed photograph of a page from a worn, grid paper ledger book, containing handwritten financial records in dark pencil. Smudges enhance the authentic feel. All text is perfectly orthogonal to the viewer and oriented horizontally on the screen, unaffected by the angle of the book page. The photograph is taken from a slightly elevated angle in natural daylight.\n\nThe entries are as follows:\n\n";
-
+                        "A hyper-realistic, unedited raw macro photograph of a page from a well-used, grid paper ledger book. Shot with an 85mm lens at f/2.8, capturing soft, diffused window light that reveals the tactile texture and visible grain of the paper. The handwritten financial records in dark 2B pencil show realistic varying pressure and a faint graphite sheen reflecting the light. Micro-imperfections like subtle creases, slightly yellowed edges, and faint graphite dust from a resting hand enhance the authentic feel. All text is perfectly orthogonal to the viewer and oriented horizontally on the screen. Shallow depth of field blurring the extreme corners, 8k resolution, documentary photography style.\n\nThe entries are as follows:\n\n";
                     const totalsArray = [];
 
                     entries.forEach((entry, index) => {
@@ -279,9 +278,9 @@
 
                         // Travel & Discount
                         if (entry.travelFee !== 0)
-                            lines.push(`'Travel Fee | ${formatMoney(entry.travelFee)}'`);
+                            lines.push(`'Travel Fee | ${formatMoney(-entry.travelFee)}'`);
                         if (entry.discount !== 0)
-                            lines.push(`'Discount | ${formatMoney(entry.discount)}'`);
+                            lines.push(`'Discount | ${formatMoney(-entry.discount)}'`);
 
                         prompt += lines.join("; ");
                         prompt += `. The total for this entry is: 'TOTAL | +$${entryTotal.toFixed(1)}'.\n\n`;
@@ -291,7 +290,7 @@
                     const calcString = totalsArray.join(" + ");
 
                     prompt += `GRAND TOTAL:\n`;
-                    prompt += `Below the entry lines, a clearly separated section with 'GRAND TOTAL'. Text: '${calcString} =$${grandTotal.value.toFixed(1)}'. The total '$${grandTotal.value.toFixed(1)}' is underlined twice and has a large dollar sign next to it.`;
+                    prompt += `Below the entry lines, a clearly separated section with 'GRAND TOTAL'. Text: '${calcString} =$${grandTotal.value.toFixed(1)}'. The total '$${grandTotal.value.toFixed(1)}' is underlined twice.`;
 
                     return prompt;
                 });
@@ -313,7 +312,7 @@
                 const addCustomItem = (entryIndex, name) => {
                     entries[entryIndex].customItems.push({
                         name: name,
-                        price: null,
+                        price: 5,
                         qty: 1,
                     });
                 };
